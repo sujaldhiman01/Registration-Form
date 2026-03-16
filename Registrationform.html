@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registration Form</title>
+<style>
+body{
+font-family: Arial;
+background:#f4f4f4;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+width:320px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:4px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.error{
+color:red;
+font-size:12px;
+}
+
+.success{
+color:green;
+font-size:12px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#4CAF50;
+border:none;
+color:white;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#45a049;
+}
+
+.strength{
+height:6px;
+border-radius:5px;
+margin-top:4px;
+background:#ddd;
+}
+
+.strength div{
+height:6px;
+border-radius:5px;
+}
+
+.toggle{
+font-size:12px;
+cursor:pointer;
+color:blue;
+float:right;
+margin-top:-22px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Register</h2>
+
+<label>Name</label>
+<input type="text" id="name">
+<div id="nameError" class="error"></div>
+
+<label>Email</label>
+<input type="email" id="email">
+<div id="emailError" class="error"></div>
+
+<label>Phone</label>
+<input type="text" id="phone">
+<div id="phoneError" class="error"></div>
+
+<label>Password</label>
+<input type="password" id="password">
+<span class="toggle" onclick="togglePassword()">Show</span>
+
+<div class="strength"><div id="strengthBar"></div></div>
+<div id="passError" class="error"></div>
+
+<button onclick="submitForm()">Register</button>
+
+</div>
+
+<script>
+
+const nameInput = document.getElementById("name")
+const emailInput = document.getElementById("email")
+const phoneInput = document.getElementById("phone")
+const passInput = document.getElementById("password")
+
+nameInput.addEventListener("input", validateName)
+emailInput.addEventListener("input", validateEmail)
+phoneInput.addEventListener("input", validatePhone)
+passInput.addEventListener("input", checkPasswordStrength)
+
+function validateName(){
+let name=nameInput.value.trim()
+let error=document.getElementById("nameError")
+
+if(name.length<3){
+error.textContent="Name must be at least 3 characters"
+return false
+}
+error.textContent=""
+return true
+}
+
+function validateEmail(){
+let email=emailInput.value
+let error=document.getElementById("emailError")
+let regex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+if(!regex.test(email)){
+error.textContent="Invalid email format"
+return false
+}
+error.textContent=""
+return true
+}
+
+function validatePhone(){
+let phone=phoneInput.value
+let error=document.getElementById("phoneError")
+let regex=/^[0-9]{10}$/
+
+if(!regex.test(phone)){
+error.textContent="Phone must be 10 digits"
+return false
+}
+error.textContent=""
+return true
+}
+
+function checkPasswordStrength(){
+let pass=passInput.value
+let bar=document.getElementById("strengthBar")
+let error=document.getElementById("passError")
+
+let strength=0
+
+if(pass.length>=6) strength++
+if(/[A-Z]/.test(pass)) strength++
+if(/[0-9]/.test(pass)) strength++
+if(/[^A-Za-z0-9]/.test(pass)) strength++
+
+if(pass.length<6){
+error.textContent="Password must be at least 6 characters"
+}else{
+error.textContent=""
+}
+
+let width=["0%","25%","50%","75%","100%"]
+let colors=["","red","orange","yellow","green"]
+
+bar.style.width=width[strength]
+bar.style.background=colors[strength]
+}
+
+function togglePassword(){
+let pass=document.getElementById("password")
+let toggle=document.querySelector(".toggle")
+
+if(pass.type==="password"){
+pass.type="text"
+toggle.textContent="Hide"
+}else{
+pass.type="password"
+toggle.textContent="Show"
+}
+}
+
+function submitForm(){
+
+if(!(validateName() & validateEmail() & validatePhone())){
+return
+}
+
+let submissions=JSON.parse(localStorage.getItem("submissions")) || []
+
+let data={
+name:nameInput.value,
+email:emailInput.value,
+phone:phoneInput.value,
+password:passInput.value
+}
+
+submissions.push(data)
+
+localStorage.setItem("submissions", JSON.stringify(submissions))
+
+alert("Registration Successful!")
+
+document.querySelectorAll("input").forEach(i=>i.value="")
+document.getElementById("strengthBar").style.width="0%"
+
+}
+
+</script>
+
+</body>
+</html>
